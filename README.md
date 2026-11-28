@@ -7,6 +7,26 @@
 
 Simulador ASCII de **lluvia, nieve, fuego y música** en la terminal, en Python puro. Sin dependencias externas: solo la biblioteca estándar.
 
+## 🎬 Demo
+
+🌧️ **Lluvia** — `python3 simulador.py -m rain`
+
+![Demo lluvia](assets/demo-rain.gif)
+
+[Ver el video completo (mp4)](assets/demo-rain.mp4)
+
+🔥 **Fuego** — `python3 simulador.py -m fire`
+
+![Demo fuego](assets/demo-fire.gif)
+
+[Ver el video completo (mp4)](assets/demo-fire.mp4)
+
+❄️ **Nieve** — `python3 simulador.py -m snow`
+
+![Demo nieve](assets/demo-snow.gif)
+
+[Ver el video completo (mp4)](assets/demo-snow.mp4)
+
 ## Modos
 
 | Modo | Qué hace |
