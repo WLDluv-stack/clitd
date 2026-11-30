@@ -115,16 +115,13 @@ class TestMusicSimulation(unittest.TestCase):
         sim.set_audio(0.75, 0.0, bands)
         for _ in range(30):
             sim.step(0.033)
-        # Las barras suavizadas deben ser no-cero para bandas > 0.
         self.assertTrue(any(v > 0.01 for v in sim._smooth_bars))
 
     def test_beat_spawns_sparks(self) -> None:
         sim = MusicSimulation(80, 24, get_style("classic"))
         sim.set_audio(0.6, 0.0, (0.5,) * 14)
         sim.step(0.033)
-        # Simula un beat: prev_beat=0.0, beat=0.8.
         sim.set_audio(0.8, 0.8, (0.7,) * 14)
-        # Las chispas se generan en set_audio al detectar beat.
         self.assertGreater(len(sim._sparks), 0)
 
     def test_zero_volume_zero_bars(self) -> None:
@@ -134,7 +131,6 @@ class TestMusicSimulation(unittest.TestCase):
             sim.step(0.033)
         lines = sim.render()
         self.assertEqual(len(lines), 20)
-        # Con volumen 0, todas las líneas internas deben ser espacios vacíos.
         for line in lines[1:]:
             plain = strip_ansi(line)
             self.assertTrue(plain.strip() == "", f"Esperaba vacío, pero: {plain!r}")
@@ -147,7 +143,6 @@ class TestMusicSimulation(unittest.TestCase):
                     sim.resize(width, 24)
                     hud = format_hud_line(sim, width, paused=True, audio_info="Demo [####      ]")
                     plain = strip_ansi(hud)
-                    # Longitud debe coincidir exactamente con el ancho.
                     self.assertEqual(len(plain), width)
 
 
@@ -162,7 +157,6 @@ class TestAudioAnalyzer(unittest.TestCase):
         self.assertEqual(snap.source_label, "Demo")
         self.assertIsNone(snap.error)
         self.assertEqual(len(snap.bands), 14)
-        # En demo, siempre hay algo de volumen.
         self.assertGreater(snap.volume, 0.0)
         analyzer.stop()
 
@@ -174,7 +168,6 @@ class TestAudioAnalyzer(unittest.TestCase):
             self.assertAlmostEqual(b, 0.0, places=2)
 
     def test_analyze_pcm_loud_signal(self) -> None:
-        # Señal fuerte: onda cuadrada a mitad de amplitud.
         loud = [16384 if i % 2 == 0 else -16384 for i in range(256)]
         vol, bands = analyze_pcm_s16le(loud)
         self.assertGreater(vol, 0.3)

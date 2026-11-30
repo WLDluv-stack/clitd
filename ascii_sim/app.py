@@ -184,7 +184,6 @@ def run_app(args: argparse.Namespace) -> int:
                 elif key in ("o", "O"):
                     audio.cycle_source_mode()
 
-            # Alimenta datos de audio al modo música.
             snap = audio.snapshot(dt)
             audio_info = ""
             if isinstance(sim, MusicSimulation):

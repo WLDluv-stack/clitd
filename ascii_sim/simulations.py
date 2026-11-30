@@ -124,7 +124,7 @@ class _RainDrop:
     x: float
     y: float
     speed: float
-    layer: int  # 0: lejano, 1: medio, 2: cercano
+    layer: int
     glyph_idx: int
 
 
@@ -194,7 +194,6 @@ class RainSimulation(BaseSimulation):
         super().resize(width, height)
 
         if self.width > old_w:
-            # Llena inmediatamente la nueva franja derecha al ensanchar la terminal.
             area_new = (self.width - old_w) * self.height
             extra = max(1, int(area_new * 0.042 * self.style.density_mult * self.intensity))
             for _ in range(extra):
@@ -483,7 +482,6 @@ class SnowSimulation(BaseSimulation):
                 f.y = random.uniform(-2.0, 0.0)
                 f.x = random.uniform(0.0, float(self.width))
 
-        # Ligero asentamiento para mantener el banco de nieve vivo.
         if self.elapsed > 0.0:
             settle = 0.025 * dt
             for i in range(self.width):
@@ -505,7 +503,6 @@ class SnowSimulation(BaseSimulation):
                 chars[iy][ix] = (far_c, mid_c, near_c)[f.layer]
                 colors[iy][ix] = (far_col, mid_col, near_col)[f.layer]
 
-        # Dibuja la acumulación en la base.
         for x in range(self.width):
             depth = self._pile[x]
             if depth <= 0.05:
@@ -557,7 +554,6 @@ class FireSimulation(BaseSimulation):
         self._sparks: list[_Spark] = []
         self._accum = 0.0
         self._seed_base()
-        # Precalienta ligeramente para que arranque con llama visible desde el primer cuadro.
         for _ in range(min(30, max(8, self.height))):
             self._tick_fire()
 
@@ -570,7 +566,6 @@ class FireSimulation(BaseSimulation):
 
         for x in range(self.width):
             if calm_mode:
-                # Fogata centrada con bordes suaves.
                 dist = abs(x - (self.width - 1) / 2.0) / max(1.0, self.width / 2.0)
                 base_val = max(0.0, 1.0 - (dist ** 1.7) * 1.15)
                 self._heat[bottom][x] = _clamp(
@@ -600,7 +595,6 @@ class FireSimulation(BaseSimulation):
             self._seed_base()
             return
 
-        # Remuestrea horizontalmente cada fila existente y luego alinea desde la base.
         horiz_resized = [_resample_1d(row, self.width) for row in self._heat]
         new_heat: list[list[float]] = [[0.0] * self.width for _ in range(self.height)]
 
@@ -608,7 +602,6 @@ class FireSimulation(BaseSimulation):
             new_heat[0] = list(horiz_resized[-1])
         else:
             for ny in range(self.height):
-                # Mapea proporcionalmente anclando la base en height - 1.
                 rel_from_bottom = (self.height - 1 - ny) / max(1, self.height - 1)
                 oy = int(round((old_h - 1) * (1.0 - rel_from_bottom)))
                 oy = max(0, min(old_h - 1, oy))
@@ -657,7 +650,6 @@ class FireSimulation(BaseSimulation):
 
         self._heat = new_heat
 
-        # Emisión de chispas ascendentes.
         spark_rate = 0.28 * self.style.density_mult * self.intensity
         if self.height >= 4 and len(self._sparks) < max(6, self.width // 3):
             if random.random() < spark_rate:
@@ -777,7 +769,6 @@ class MusicSimulation(BaseSimulation):
         self._prev_beat = self._beat
         self._beat = beat
 
-        # Destello y chispas al detectar un golpe rítmico.
         if beat > 0.5 and self._prev_beat < 0.3:
             self._flash_ttl = 0.09
             num_sparks = max(2, int(self.width * 0.07 * self.intensity))
@@ -822,7 +813,6 @@ class MusicSimulation(BaseSimulation):
         dt = min(dt, 0.1)
         self.elapsed += dt
 
-        # Suavizado de barras: ataque rápido para golpes, caída más suave.
         attack = min(1.0, dt * 24.0)
         decay = min(1.0, dt * 7.0)
         for i in range(self._num_bands):
@@ -830,14 +820,12 @@ class MusicSimulation(BaseSimulation):
             rate = attack if target > self._smooth_bars[i] else decay
             self._smooth_bars[i] += (target - self._smooth_bars[i]) * rate
 
-        # Picos con caída lenta.
         for i in range(self._num_bands):
             if self._smooth_bars[i] > self._peaks[i]:
                 self._peaks[i] = self._smooth_bars[i]
             else:
                 self._peaks[i] = max(0.0, self._peaks[i] - dt * 0.55)
 
-        # Actualizar chispas.
         alive: list[_MusicSpark] = []
         eff_wind = self.effective_wind
         for sp in self._sparks:
@@ -862,7 +850,6 @@ class MusicSimulation(BaseSimulation):
         ramp_max = len(ramp) - 1
         pal_max = len(palette) - 1
 
-        # Interpola bandas al ancho de la terminal para un aspecto fluido.
         bar_values = _resample_1d(self._smooth_bars, self.width)
         peak_values = _resample_1d(list(self._peaks), self.width)
 
@@ -886,7 +873,6 @@ class MusicSimulation(BaseSimulation):
                 chars[row][x] = ramp[c_idx]
                 colors[row][x] = palette[p_idx]
 
-            # Indicador de pico.
             peak_h = int(peak_values[x] * usable_h * 0.92)
             peak_row = self.height - 1 - peak_h
             if 1 <= peak_row < self.height and peak_values[x] > 0.06:

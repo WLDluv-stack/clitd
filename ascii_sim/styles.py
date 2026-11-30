@@ -17,10 +17,10 @@ class StyleConfig:
     speed_mult: float
     wind_bias: float
     storm_lightning: bool
-    rain_chars: tuple[str, str, str, str, str]  # far, mid, near, angled, splash
-    rain_colors: tuple[int, int, int, int, int]  # far, mid, near, splash, flash
-    snow_chars: tuple[str, str, str, str]  # far, mid, near, pile_ramp
-    snow_colors: tuple[int, int, int, int]  # far, mid, near, pile
+    rain_chars: tuple[str, str, str, str, str]
+    rain_colors: tuple[int, int, int, int, int]
+    snow_chars: tuple[str, str, str, str]
+    snow_colors: tuple[int, int, int, int]
     fire_ramp: str
     fire_colors: tuple[int, ...]
     spark_chars: str

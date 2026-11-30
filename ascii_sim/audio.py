@@ -31,7 +31,6 @@ BAND_FREQS: tuple[float, ...] = (
 )
 NUM_BANDS = len(BAND_FREQS)
 
-# Coeficientes Goertzel precalculados para 16 kHz y ventana de 256 muestras.
 _GOERTZEL_COEFFS: tuple[float, ...] = tuple(
     2.0 * math.cos(2.0 * math.pi * round(WINDOW_SIZE * freq / SAMPLE_RATE) / WINDOW_SIZE)
     for freq in BAND_FREQS
@@ -61,7 +60,6 @@ def analyze_pcm_s16le(samples: list[int] | memoryview) -> tuple[float, tuple[flo
     for s in samples:
         sq_sum += s * s
     rms = math.sqrt(sq_sum / n) / 32768.0
-    # Curva perceptual para responder bien tanto a música suave como fuerte.
     volume = min(1.0, (rms ** 0.55) * 1.45)
 
     win = list(samples[-WINDOW_SIZE:])
@@ -69,7 +67,6 @@ def analyze_pcm_s16le(samples: list[int] | memoryview) -> tuple[float, tuple[flo
     if wn < 32:
         return volume, (volume,) * NUM_BANDS
 
-    # Ventana Hann para reducir fugas espectrales.
     inv_denom = 1.0 / max(1, wn - 1)
     windowed = [
         (win[i] / 32768.0) * (0.5 - 0.5 * math.cos(2.0 * math.pi * i * inv_denom))
@@ -87,7 +84,6 @@ def analyze_pcm_s16le(samples: list[int] | memoryview) -> tuple[float, tuple[flo
             s1 = s0
         power = s1 * s1 + s2 * s2 - coeff * s1 * s2
         mag = math.sqrt(max(0.0, power)) / max(1.0, norm)
-        # Compresión logarítmica ligera para barras balanceadas.
         bands.append(min(1.0, (mag ** 0.5) * 1.65))
 
     return volume, tuple(bands)
@@ -285,7 +281,6 @@ class AudioAnalyzer:
 
             fd = stdout.fileno()
             got_audio = False
-            # Espera brevemente para confirmar que el servidor de audio aceptó el flujo.
             deadline = time.monotonic() + 0.6
             while not self._stop_event.is_set():
                 if proc.poll() is not None:
@@ -317,7 +312,6 @@ class AudioAnalyzer:
                         self._source_label = label
                         self._error = None
 
-                # Garantiza longitud par para s16le.
                 usable = len(chunk) - (len(chunk) % 2)
                 if usable <= 0:
                     continue
@@ -339,7 +333,6 @@ class AudioAnalyzer:
 
     def _compute_demo_signal(self, now: float) -> tuple[float, tuple[float, ...]]:
         t = now - self._start_time
-        # Pulso rítmico estilo música electrónica a ~122 BPM + fraseo dinámico.
         beat_pos = (t * (122.0 / 60.0)) % 1.0
         kick = math.exp(-beat_pos * 6.5)
         snare_pos = (t * (122.0 / 60.0) + 0.5) % 1.0
@@ -377,7 +370,6 @@ class AudioAnalyzer:
                 raw_vol = 0.0
                 raw_bands = (0.0,) * NUM_BANDS
 
-        # Ataque rápido para golpes de batería y caída suave estilo visualizador Canva.
         attack = min(1.0, dt * 24.0)
         decay = min(1.0, dt * 7.5)
 

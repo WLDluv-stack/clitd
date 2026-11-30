@@ -51,7 +51,6 @@ class TerminalController:
             fd = sys.stdin.fileno()
             self._old_termios = termios.tcgetattr(fd)
             tty.setcbreak(fd)
-            # Pantalla alternativa, ocultar cursor, desactivar auto-wrap para evitar scroll.
             sys.stdout.write("\x1b[?1049h\x1b[?25l\x1b[?7l\x1b[2J\x1b[H")
             sys.stdout.flush()
 
