@@ -57,7 +57,6 @@ def format_hud_line(
 def build_arg_parser() -> argparse.ArgumentParser:
     """Configura los argumentos de línea de comandos."""
     parser = argparse.ArgumentParser(
-        prog="simulador",
         description="Simulador ASCII de lluvia, nieve, fuego y visualización musical.",
     )
     parser.add_argument(

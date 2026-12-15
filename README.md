@@ -42,14 +42,46 @@ Seis paletas visuales: `classic`, `storm`, `calm`, `neon`, `matrix` y `mono`. Ca
 
 ## 📦 Instalación
 
+Como herramienta global, para ejecutar `clitd` desde cualquier carpeta sin estar en el proyecto. Con [pipx](https://pipx.pypa.io/):
+
+```bash
+pipx install git+https://github.com/WLDluv-stack/clitd.git
+```
+
+O con [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv tool install git+https://github.com/WLDluv-stack/clitd.git
+```
+
+Desde un clon local:
+
 ```bash
 git clone https://github.com/WLDluv-stack/clitd.git
 cd clitd
+pipx install .
 ```
 
-No hay nada que instalar con pip: es solo la biblioteca estándar de Python (3.10+).
+No hay dependencias que gestionar: es solo la biblioteca estándar de Python (3.10+). pipx y uv lo instalan en su propio entorno aislado, sin tocar el Python del sistema.
+
+Sin instalar nada también funciona desde el clon:
+
+```bash
+git clone https://github.com/WLDluv-stack/clitd.git
+cd clitd
+python3 simulador.py
+```
 
 ## ▶️ Uso
+
+Ya instalado como herramienta global, desde cualquier carpeta:
+
+```bash
+clitd
+clitd -m fire -s neon
+```
+
+Desde el clon, sin instalar:
 
 ```bash
 python3 simulador.py
